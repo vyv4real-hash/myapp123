@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minimal Habit Tracker</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#EAF4FF,#F9EDFF,#FFF7E8);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:30px;
+}
+
+.card{
+width:100%;
+max-width:980px;
+background:rgba(255,255,255,.75);
+backdrop-filter:blur(14px);
+border-radius:24px;
+padding:30px;
+box-shadow:0 20px 40px rgba(0,0,0,.08);
+}
+
+h1{
+text-align:center;
+color:#3F3D56;
+font-size:2rem;
+margin-bottom:10px;
+}
+
+.subtitle{
+text-align:center;
+color:#777;
+margin-bottom:25px;
+}
+
+.score{
+width:220px;
+margin:0 auto 30px;
+padding:15px;
+text-align:center;
+border-radius:18px;
+background:linear-gradient(135deg,#FFE8A3,#FFF7D6);
+font-size:1.3rem;
+font-weight:600;
+color:#6A5600;
+box-shadow:0 10px 20px rgba(255,196,0,.18);
+}
+
+table{
+width:100%;
+border-collapse:separate;
+border-spacing:0 10px;
+}
+
+th{
+background:#F3EEFF;
+padding:14px;
+color:#5D4E9B;
+font-weight:600;
+}
+
+th:first-child{
+border-radius:14px 0 0 14px;
+}
+
+th:last-child{
+border-radius:0 14px 14px 0;
+}
+
+td{
+background:white;
+padding:12px;
+text-align:center;
+}
+
+td:first-child{
+font-weight:600;
+text-align:left;
+padding-left:18px;
+border-radius:14px 0 0 14px;
+}
+
+td:last-child{
+border-radius:0 14px 14px 0;
+}
+
+tr{
+transition:.25s;
+}
+
+tr:hover{
+transform:translateY(-2px);
+}
+
+input[type=checkbox]{
+width:20px;
+height:20px;
+cursor:pointer;
+accent-color:#79C6A3;
+}
+
+.progress-bg{
+height:10px;
+background:#ECECEC;
+border-radius:50px;
+overflow:hidden;
+}
+
+.progress{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#79C6A3,#8FD3FF);
+border-radius:50px;
+transition:.4s;
+}
+
+.percent{
+margin-top:5px;
+font-size:.8rem;
+color:#666;
+}
+
+@media(max-width:768px){
+
+.card{
+padding:18px;
+}
+
+table{
+font-size:.82rem;
+}
+
+th,td{
+padding:8px;
+}
+
+.score{
+width:180px;
+font-size:1.05rem;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>🌿 Habit Tracker</h1>
+<p class="subtitle">Build consistency one day at a time.</p>
+
+<div class="score">
+⭐ <span id="score">0</span> / 28
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Habit</th>
+<th>M</th>
+<th>T</th>
+<th>W</th>
+<th>T</th>
+<th>F</th>
+<th>S</th>
+<th>S</th>
+<th>Progress</th>
+</tr>
+</thead>
+
+<tbody id="body"></tbody>
+
+</table>
+
+</div>
+
+<script>
+const habits=[
+"💧 Drink Water",
+"🏃 Exercise",
+"📚 Read",
+"🧘 Meditate"
+];
+
+const tbody=document.getElementById("body");
+let data=JSON.parse(localStorage.getItem("habitTracker"))||{};
+
+habits.forEach((habit,row)=>{
+
+let html=<tr><td>${habit}</td>;
+
+for(let day=0;day<7;day++){
+
+const key=${row}-${day};
+
+html+=<td><input type="checkbox" data-key="${key}" ${data[key]?"checked":""}></td>;
+}
+
+html+=`
+<td>
+<div class="progress-bg">
+<div class="progress" id="p${row}"></div>
+</div>
+<div class="percent" id="t${row}">0%</div>
+</td>
+</tr>`;
+
+tbody.innerHTML+=html;
+
+});
+
+function refresh(){
+
+let total=0;
+
+for(let row=0;row<habits.length;row++){
+
+let count=0;
+
+for(let day=0;day<7;day++){
+
+let box=document.querySelector([data-key="${row}-${day}"]);
+
+if(box.checked){
+count++;
+total++;
+}
+
+}
+
+let percent=Math.round(count/7*100);
+
+document.getElementById("p"+row).style.width=percent+"%";
+document.getElementById("t"+row).textContent=percent+"%";
+
+}
+
+document.getElementById("score").textContent=total;
+
+}
+
+document.querySelectorAll("input").forEach(box=>{
+
+box.onchange=function(){
+
+data[this.dataset.key]=this.checked;
+
+localStorage.setItem("habitTracker",JSON.stringify(data));
+
+refresh();
+
+};
+
+});
+
+refresh();
+</script>
+
+</body>
+</html>
